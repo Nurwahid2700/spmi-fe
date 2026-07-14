@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { useNavigate } from 'react-router-dom';
 import { KeyRound, User, AlertCircle, Info, Shield, GraduationCap, Users } from 'lucide-react';
+import iwuLogo from '../../assets/iwu.png';
 
 export default function Login() {
   const { login, users } = useApp();
@@ -86,20 +87,11 @@ export default function Login() {
         {/* Left Side: Brand Visuals */}
         <div className="hide-mobile" style={{ color: 'white', padding: '1rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '2rem' }}>
-            <div style={{
-              background: 'linear-gradient(135deg, var(--accent-primary), var(--accent-secondary))',
-              width: '48px',
-              height: '48px',
-              borderRadius: '12px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontWeight: 800,
-              fontSize: '1.4rem',
-              boxShadow: 'var(--shadow-glow)'
-            }}>
-              SP
-            </div>
+            <img 
+              src={iwuLogo} 
+              alt="Logo Universitas Wanita Internasional" 
+              style={{ width: '48px', height: '48px', objectFit: 'contain' }} 
+            />
             <span style={{ fontSize: '1.8rem', fontWeight: 800, letterSpacing: '-1px' }}>
               SPMI<span style={{ color: 'var(--accent-primary)' }}> <br />Universitas Wanita Internasional</span>
             </span>

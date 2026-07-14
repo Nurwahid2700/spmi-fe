@@ -2,6 +2,7 @@ import React from 'react';
 import { useApp } from '../context/AppContext';
 import { LogOut, User, Shield, GraduationCap, FileText, BarChart } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import iwuLogo from '../assets/iwu.png';
 
 export default function Header() {
   const { currentUser, logout } = useApp();
@@ -49,20 +50,11 @@ export default function Header() {
     }}>
       {/* Platform Logo */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-        <div style={{
-          background: 'linear-gradient(135deg, var(--accent-primary), var(--accent-secondary))',
-          width: '32px',
-          height: '32px',
-          borderRadius: '8px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          fontWeight: 'bold',
-          color: 'white',
-          fontSize: '0.9rem'
-        }}>
-          SP
-        </div>
+        <img 
+          src={iwuLogo} 
+          alt="Logo Universitas Wanita Internasional" 
+          style={{ width: '32px', height: '32px', objectFit: 'contain' }} 
+        />
         <div>
           <span style={{ fontWeight: 800, fontSize: '1.1rem', letterSpacing: '-0.5px' }}>
             SPMI<span style={{ color: 'var(--accent-primary)' }}>.univ</span>
