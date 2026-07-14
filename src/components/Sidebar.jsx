@@ -37,6 +37,10 @@ export default function Sidebar() {
           { to: '/manajemen/approval', label: 'Persetujuan / Approval', icon: <CheckSquare size={20} /> },
           { to: '/manajemen/laporan', label: 'Laporan Evaluasi', icon: <FileText size={20} /> }
         ];
+      case 'rektor':
+        return [
+          { to: '/rektor/dashboard', label: 'Monitoring Universitas', icon: <BarChart3 size={20} /> }
+        ];
       case 'dosen':
         return [
           { to: '/dosen/dashboard', label: 'Dashboard Dosen', icon: <LayoutDashboard size={20} /> }
@@ -79,30 +83,10 @@ export default function Sidebar() {
           <NavLink
             key={link.to}
             to={link.to}
-            className={({ isActive }) => `btn ${isActive ? 'btn-primary' : 'btn-secondary'}`}
-            style={{
-              justifyContent: 'flex-start',
-              padding: '0.75rem 1rem',
-              width: '100%',
-              fontSize: '0.9rem',
-              border: 'none',
-              background: 'transparent',
-              color: 'var(--text-primary)',
-              transition: 'all 0.2s'
-            }}
+            className="sidebar-nav-link"
           >
-            {({ isActive }) => (
-              <span style={{ 
-                display: 'flex', 
-                alignItems: 'center', 
-                gap: '0.75rem',
-                color: isActive ? '#fff' : 'var(--text-secondary)',
-                fontWeight: isActive ? 600 : 500
-              }}>
-                <span style={{ color: isActive ? '#fff' : 'var(--accent-primary)' }}>{link.icon}</span>
-                {link.label}
-              </span>
-            )}
+            <span className="nav-icon">{link.icon}</span>
+            <span>{link.label}</span>
           </NavLink>
         ))}
       </nav>

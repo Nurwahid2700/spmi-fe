@@ -14,7 +14,36 @@ import DosenDashboard from './pages/dosen/DosenDashboard';
 import ManajemenDashboard from './pages/manajemen/ManajemenDashboard';
 import ManajemenApproval from './pages/manajemen/ManajemenApproval';
 import ManajemenLaporan from './pages/manajemen/ManajemenLaporan';
-import { ShieldAlert } from 'lucide-react';
+import RektorDashboard from './pages/manajemen/RektorDashboard';
+import { ShieldAlert, Moon } from 'lucide-react';
+
+// Global Dark Mode Notice
+function DarkModeNotice() {
+  return (
+    <div className="dark-mode-notice animate-fade-in" style={{
+      position: 'fixed',
+      bottom: '1rem',
+      right: '1rem',
+      backgroundColor: 'var(--bg-surface)',
+      border: '1px solid var(--border-color)',
+      backdropFilter: 'blur(10px)',
+      padding: '0.6rem 1.25rem',
+      borderRadius: '999px',
+      display: 'flex',
+      alignItems: 'center',
+      gap: '0.6rem',
+      fontSize: '0.75rem',
+      fontWeight: 600,
+      color: 'var(--text-secondary)',
+      zIndex: 9999,
+      boxShadow: 'var(--shadow-md)',
+      pointerEvents: 'none'
+    }}>
+      <Moon size={14} style={{ color: 'var(--accent-primary)' }} />
+      <span>Disarankan menggunakan Mode Gelap (Dark Mode) perangkat untuk kenyamanan visual.</span>
+    </div>
+  );
+}
 
 // Protected Route Guard with Role Check
 function ProtectedRoute({ children, allowedRoles }) {
@@ -40,6 +69,7 @@ function AccessDenied() {
     if (currentUser.role === 'admin') return '/admin/master-data';
     if (currentUser.role === 'mahasiswa') return '/mahasiswa/dashboard';
     if (currentUser.role === 'dosen') return `/dosen/dashboard/${currentUser.nidn}`;
+    if (currentUser.role === 'rektor') return '/rektor/dashboard';
     return '/manajemen/dashboard';
   };
 
@@ -135,12 +165,17 @@ export default function App() {
             <Route path="/manajemen/approval" element={<ProtectedRoute allowedRoles={['gkm', 'gpm', 'dpm']}><ManajemenApproval /></ProtectedRoute>} />
             <Route path="/manajemen/laporan" element={<ProtectedRoute allowedRoles={['gkm', 'gpm', 'dpm']}><ManajemenLaporan /></ProtectedRoute>} />
 
+            {/* Rektor / Warek routes */}
+            <Route path="/rektor/dashboard" element={<ProtectedRoute allowedRoles={['rektor']}><RektorDashboard /></ProtectedRoute>} />
+
           </Route>
 
           {/* Global redirects */}
           <Route path="/" element={<Navigate to="/login" replace />} />
           <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
+        
+        <DarkModeNotice />
       </Router>
     </AppProvider>
   );

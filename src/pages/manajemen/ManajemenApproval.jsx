@@ -5,11 +5,51 @@ import { CheckCircle2, AlertTriangle, Play, HelpCircle, ShieldCheck, XCircle, Ed
 export default function ManajemenApproval() {
   const { 
     currentUser, prodi, fakultas, approvals, answers, updateFeedback, kelas, mataKuliah, dosen,
-    approveGKM, rejectGKM, approveGPM, rejectGPM, releaseFinal 
+    approveGKM, rejectGKM, approveGPM, rejectGPM, releaseFinal,
+    rejectGKMWithComment, submitUlangGKM, rejectGPMWithComment, submitUlangGPM
   } = useApp();
 
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+
+  const [rejectModalOpen, setRejectModalOpen] = useState(false);
+  const [rejectTargetId, setRejectTargetId] = useState('');
+  const [rejectTargetType, setRejectTargetType] = useState('');
+  const [revisionCommentText, setRevisionCommentText] = useState('');
+
+  const handleRejectSubmit = () => {
+    if (!revisionCommentText.trim()) {
+      setError('Catatan revisi tidak boleh kosong!');
+      return;
+    }
+    
+    setError('');
+    setSuccess('');
+    
+    if (rejectTargetType === 'gkm') {
+      rejectGKMWithComment(rejectTargetId, revisionCommentText);
+      setSuccess(`Program Studi berhasil ditolak dengan catatan revisi.`);
+    } else if (rejectTargetType === 'gpm') {
+      rejectGPMWithComment(rejectTargetId, revisionCommentText);
+      setSuccess(`Fakultas berhasil ditolak dengan catatan revisi.`);
+    }
+    
+    setRejectModalOpen(false);
+    setRejectTargetId('');
+    setRevisionCommentText('');
+  };
+
+  const getStatusBadge = (status) => {
+    switch (status) {
+      case 'approved':
+        return <span className="badge badge-success">Approved</span>;
+      case 'revision':
+        return <span className="badge badge-danger">Butuh Revisi</span>;
+      case 'pending':
+      default:
+        return <span className="badge badge-warning">Menunggu Review</span>;
+    }
+  };
 
   const [selectedProdiId, setSelectedProdiId] = useState(
     currentUser.role === 'gkm' ? currentUser.prodiId : (prodi[0]?.id || '')
@@ -51,6 +91,52 @@ export default function ManajemenApproval() {
         <h1 style={{ fontSize: '2rem', fontWeight: 800, margin: 0, color: 'var(--text-primary)' }}>Persetujuan Hasil Evaluasi</h1>
         <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem' }}>Alur verifikasi berjenjang dari Gugus Kendali Mutu (GKM) tingkat Prodi hingga Gugus Penjaminan Mutu (GPM) tingkat Fakultas.</p>
       </div>
+
+      {/* GKM Revision Notice */}
+      {currentUser.role === 'gkm' && approvals.gkm[currentUser.prodiId]?.status === 'revision' && (
+        <div className="glass-panel glow-danger animate-fade-in" style={{ padding: '1.25rem', marginBottom: '1.5rem', borderLeft: '4px solid var(--accent-danger)', background: 'rgba(239, 68, 68, 0.05)' }}>
+          <h4 style={{ color: 'var(--accent-danger)', fontWeight: 800, fontSize: '0.95rem', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '0.25rem' }}>
+            <AlertTriangle size={16} />
+            Pemberitahuan Revisi dari Fakultas (GPM) — Percobaan Ke-{approvals.gkm[currentUser.prodiId]?.revisionsCount || 1}
+          </h4>
+          <p style={{ fontSize: '0.85rem', color: 'var(--text-primary)', marginBottom: '0.75rem' }}>
+            Catatan Revisi: <strong>"{approvals.gkm[currentUser.prodiId]?.revisionComment}"</strong>
+          </p>
+          <button 
+            onClick={() => {
+              submitUlangGKM(currentUser.prodiId, currentUser.nama);
+              setSuccess('Berhasil mengirimkan ulang hasil evaluasi prodi ke GPM!');
+            }}
+            className="btn btn-primary btn-sm animate-pulse"
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+          >
+            Perbaiki & Submit Ulang ke GPM
+          </button>
+        </div>
+      )}
+
+      {/* GPM Revision Notice */}
+      {currentUser.role === 'gpm' && approvals.gpm[currentUser.fakultasId]?.status === 'revision' && (
+        <div className="glass-panel glow-danger animate-fade-in" style={{ padding: '1.25rem', marginBottom: '1.5rem', borderLeft: '4px solid var(--accent-danger)', background: 'rgba(239, 68, 68, 0.05)' }}>
+          <h4 style={{ color: 'var(--accent-danger)', fontWeight: 800, fontSize: '0.95rem', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '0.25rem' }}>
+            <AlertTriangle size={16} />
+            Pemberitahuan Revisi dari Universitas (DPM) — Percobaan Ke-{approvals.gpm[currentUser.fakultasId]?.revisionsCount || 1}
+          </h4>
+          <p style={{ fontSize: '0.85rem', color: 'var(--text-primary)', marginBottom: '0.75rem' }}>
+            Catatan Revisi: <strong>"{approvals.gpm[currentUser.fakultasId]?.revisionComment}"</strong>
+          </p>
+          <button 
+            onClick={() => {
+              submitUlangGPM(currentUser.fakultasId, currentUser.nama);
+              setSuccess('Berhasil mengirimkan ulang hasil evaluasi fakultas ke DPM!');
+            }}
+            className="btn btn-primary btn-sm animate-pulse"
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+          >
+            Perbaiki & Submit Ulang ke DPM
+          </button>
+        </div>
+      )}
 
       {success && (
         <div style={{
@@ -422,37 +508,58 @@ export default function ManajemenApproval() {
                     <tr key={p.id}>
                       <td style={{ fontWeight: 600 }}>{p.nama}</td>
                       <td>
-                        {app.approved ? (
-                          <div style={{ color: 'var(--accent-success)', display: 'flex', flexDirection: 'column' }}>
-                            <span style={{ fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
-                              <CheckCircle2 size={12} /> Disetujui
-                            </span>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                          {getStatusBadge(app.status)}
+                          {app.approved && (
                             <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>
                               Oleh: {app.approvedBy}<br/>{formatDateTime(app.approvedAt)}
                             </span>
-                          </div>
-                        ) : (
-                          <span style={{ color: 'var(--accent-warning)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
-                            <AlertTriangle size={12} /> Menunggu
-                          </span>
-                        )}
+                          )}
+                          {app.status === 'revision' && (
+                            <div style={{ fontSize: '0.7rem', color: 'var(--accent-danger)', marginTop: '2px', maxWidth: '150px', whiteSpace: 'normal' }}>
+                              Revisi #{app.revisionsCount || 1}<br/>
+                              Ket: "{app.revisionComment}"
+                            </div>
+                          )}
+                        </div>
                       </td>
                       <td>
-                        {isMyProdi || canSimulate ? (
-                          app.approved ? (
-                            <button onClick={() => rejectGKM(p.id)} className="btn btn-secondary btn-sm" style={{ color: 'var(--accent-danger)' }}>
-                              Batal
+                        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                          {/* GKM Action */}
+                          {(isMyProdi || canSimulate) && (
+                            app.status === 'approved' ? (
+                              <button onClick={() => rejectGKM(p.id)} className="btn btn-secondary btn-sm" style={{ color: 'var(--accent-danger)' }}>
+                                Batal
+                              </button>
+                            ) : (
+                              <button onClick={() => approveGKM(p.id, currentUser.nama)} className="btn btn-success btn-sm">
+                                {app.status === 'revision' ? 'Kirim Ulang' : 'Setujui'}
+                              </button>
+                            )
+                          )}
+
+                          {/* GPM Reject Action (Atasan) */}
+                          {((currentUser.role === 'gpm' && currentUser.fakultasId === p.fakultasId) || canSimulate) && app.status === 'approved' && (
+                            <button 
+                              onClick={() => {
+                                setRejectTargetId(p.id);
+                                setRejectTargetType('gkm');
+                                setRevisionCommentText('');
+                                setRejectModalOpen(true);
+                              }} 
+                              className="btn btn-danger btn-sm"
+                              style={{ padding: '0.35rem 0.6rem', fontSize: '0.8rem' }}
+                            >
+                              Reject/Tolak
                             </button>
-                          ) : (
-                            <button onClick={() => approveGKM(p.id, currentUser.nama)} className="btn btn-success btn-sm">
-                              Setujui
-                            </button>
-                          )
-                        ) : (
-                          <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                            {currentUser.role === 'gkm' ? 'Bukan Prodi Anda' : 'Butuh Peran GKM'}
-                          </span>
-                        )}
+                          )}
+
+                          {!(isMyProdi || canSimulate || (currentUser.role === 'gpm' && currentUser.fakultasId === p.fakultasId)) && (
+                            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                              Tidak ada aksi
+                            </span>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   );
@@ -489,37 +596,58 @@ export default function ManajemenApproval() {
                       <tr key={f.id}>
                         <td style={{ fontWeight: 600 }}>{f.nama}</td>
                         <td>
-                          {app.approved ? (
-                            <div style={{ color: 'var(--accent-success)', display: 'flex', flexDirection: 'column' }}>
-                              <span style={{ fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
-                                <CheckCircle2 size={12} /> Disetujui
-                              </span>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                            {getStatusBadge(app.status)}
+                            {app.approved && (
                               <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>
                                 Oleh: {app.approvedBy}<br/>{formatDateTime(app.approvedAt)}
                               </span>
-                            </div>
-                          ) : (
-                            <span style={{ color: 'var(--accent-warning)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
-                              <AlertTriangle size={12} /> Menunggu
-                            </span>
-                          )}
+                            )}
+                            {app.status === 'revision' && (
+                              <div style={{ fontSize: '0.7rem', color: 'var(--accent-danger)', marginTop: '2px', maxWidth: '150px', whiteSpace: 'normal' }}>
+                                Revisi #{app.revisionsCount || 1}<br/>
+                                Ket: "{app.revisionComment}"
+                              </div>
+                            )}
+                          </div>
                         </td>
                         <td>
-                          {isMyFakultas || canSimulate ? (
-                            app.approved ? (
-                              <button onClick={() => rejectGPM(f.id)} className="btn btn-secondary btn-sm" style={{ color: 'var(--accent-danger)' }}>
-                                Batal
+                          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                            {/* GPM Action */}
+                            {(isMyFakultas || canSimulate) && (
+                              app.status === 'approved' ? (
+                                <button onClick={() => rejectGPM(f.id)} className="btn btn-secondary btn-sm" style={{ color: 'var(--accent-danger)' }}>
+                                  Batal
+                                </button>
+                              ) : (
+                                <button onClick={() => approveGPM(f.id, currentUser.nama)} className="btn btn-success btn-sm">
+                                  {app.status === 'revision' ? 'Kirim Ulang' : 'Setujui'}
+                                </button>
+                              )
+                            )}
+
+                            {/* DPM Reject Action (Atasan) */}
+                            {(currentUser.role === 'dpm' || canSimulate) && app.status === 'approved' && (
+                              <button 
+                                onClick={() => {
+                                  setRejectTargetId(f.id);
+                                  setRejectTargetType('gpm');
+                                  setRevisionCommentText('');
+                                  setRejectModalOpen(true);
+                                }} 
+                                className="btn btn-danger btn-sm"
+                                style={{ padding: '0.35rem 0.6rem', fontSize: '0.8rem' }}
+                              >
+                                Reject/Tolak
                               </button>
-                            ) : (
-                              <button onClick={() => approveGPM(f.id, currentUser.nama)} className="btn btn-success btn-sm">
-                                Setujui
-                              </button>
-                            )
-                          ) : (
-                            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                              {currentUser.role === 'gpm' ? 'Bukan Fakultas Anda' : 'Butuh Peran GPM'}
-                            </span>
-                          )}
+                            )}
+
+                            {!(isMyFakultas || canSimulate || currentUser.role === 'dpm') && (
+                              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                                Tidak ada aksi
+                              </span>
+                            )}
+                          </div>
                         </td>
                       </tr>
                     );
@@ -603,6 +731,87 @@ export default function ManajemenApproval() {
         </div>
 
       </div>
+
+      {/* Reject Reason Modal */}
+      {rejectModalOpen && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: 'rgba(9, 13, 22, 0.85)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 1000,
+          backdropFilter: 'blur(5px)'
+        }}>
+          <div className="glass-panel animate-fade-in" style={{
+            width: '100%',
+            maxWidth: '500px',
+            padding: '2rem',
+            background: 'var(--bg-secondary)',
+            boxShadow: '0 10px 30px rgba(0, 0, 0, 0.5)',
+            borderTop: '4px solid var(--accent-danger)'
+          }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
+              <h3 style={{ fontSize: '1.15rem', fontWeight: 800, margin: 0, display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <AlertTriangle color="var(--accent-danger)" size={20} />
+                Tolak & Kirim Catatan Revisi
+              </h3>
+              <button 
+                onClick={() => {
+                  setRejectModalOpen(false);
+                  setRejectTargetId('');
+                }} 
+                style={{ color: 'var(--text-muted)', background: 'none', border: 'none', cursor: 'pointer' }}
+              >
+                <XCircle size={20} />
+              </button>
+            </div>
+            
+            <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '1.25rem', lineHeight: 1.4 }}>
+              Anda menolak usulan hasil evaluasi untuk <strong>{
+                rejectTargetType === 'gkm' 
+                  ? prodi.find(p => p.id === rejectTargetId)?.nama 
+                  : fakultas.find(f => f.id === rejectTargetId)?.nama
+              }</strong>. Silakan masukkan alasan penolakan dan instruksi perbaikan (Catatan Revisi) di bawah ini.
+            </p>
+
+            <div className="form-group">
+              <label className="form-label" style={{ fontSize: '0.8rem' }}>Catatan Revisi / Alasan Penolakan</label>
+              <textarea
+                className="form-input"
+                rows={4}
+                value={revisionCommentText}
+                onChange={(e) => setRevisionCommentText(e.target.value)}
+                style={{ width: '100%', resize: 'vertical', fontSize: '0.85rem', padding: '0.5rem' }}
+                placeholder="Tuliskan alasan penolakan secara spesifik (misal: terdapat feedback mahasiswa yang kurang pantas pada kelas X)..."
+              />
+            </div>
+
+            <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1.5rem', justifyContent: 'flex-end' }}>
+              <button 
+                onClick={() => {
+                  setRejectModalOpen(false);
+                  setRejectTargetId('');
+                }} 
+                className="btn btn-secondary btn-sm"
+              >
+                Batal
+              </button>
+              <button
+                onClick={handleRejectSubmit}
+                className="btn btn-danger btn-sm"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+              >
+                Kirim Penolakan (Reject)
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <style>{`
         @media (max-width: 768px) {

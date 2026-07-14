@@ -1,0 +1,62 @@
+
+==================================================
+        LAPORAN EVALUASI AKADEMIK (SPMI)
+==================================================
+Semester: 2025-Genap
+Program Studi: Semua Prodi
+Tanggal Cetak: 14/7/2026
+
+Detail Penilaian Dosen:
+--------------------------------------------------
+
+Mata Kuliah : Pemrograman Web Lanjut (TIF401)
+Kelas       : IF-4A
+Dosen       : Dr. Budi Santoso
+Program Studi: Teknik Informatika
+IPK Dosen   : 2.75 / 4.00 (2 Responden)
+Predicate   : Cukup
+--------------------------------------------------
+
+Mata Kuliah : Kecerdasan Buatan (TIF402)
+Kelas       : IF-4B
+Dosen       : Indra Gunawan, M.T.
+Program Studi: Teknik Informatika
+IPK Dosen   : 3 / 4.00 (2 Responden)
+Predicate   : Baik
+--------------------------------------------------
+
+Mata Kuliah : Analisis & Desain Sistem (SIF401)
+Kelas       : SI-4A
+Dosen       : Ani Wijaya, M.T.
+Program Studi: Sistem Informasi
+IPK Dosen   : 4 / 4.00 (1 Responden)
+Predicate   : Sangat Baik
+--------------------------------------------------
+
+Mata Kuliah : Manajemen Keuangan Strategis (MAN401)
+Kelas       : MN-4A
+Dosen       : Prof. Roni Wijaya
+Program Studi: Manajemen
+IPK Dosen   : 3 / 4.00 (1 Responden)
+Predicate   : Baik
+--------------------------------------------------
+
+Mata Kuliah : Akuntansi Manajemen (AKT401)
+Kelas       : AK-4A
+Dosen       : Dr. Siti Aminah
+Program Studi: Akuntansi
+IPK Dosen   : 3.75 / 4.00 (1 Responden)
+Predicate   : Sangat Baik
+--------------------------------------------------
+
+Mata Kuliah : Desain Antarmuka Pengguna (UI/UX) (TIF406)
+Kelas       : IF-4C
+Dosen       : Indra Gunawan, M.T.
+Program Studi: Teknik Informatika
+IPK Dosen   : 0.00 / 4.00 (0 Responden)
+Predicate   : Kurang
+--------------------------------------------------
+
+Laporan ini dibuat secara otomatis oleh Portal SPMI Universitas.
+Dokumen ini sah dan terverifikasi secara digital.
+==================================================

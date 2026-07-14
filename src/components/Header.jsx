@@ -29,6 +29,8 @@ export default function Header() {
         return <span className="badge badge-danger"><BarChart size={12} className="inline mr-1" /> GPM</span>;
       case 'dpm':
         return <span className="badge badge-indigo"><Shield size={12} className="inline mr-1" /> DPM</span>;
+      case 'rektor':
+        return <span className="badge badge-purple"><Shield size={12} className="inline mr-1" /> Rektor/Warek</span>;
       default:
         return <span className="badge badge-secondary">{role}</span>;
     }

@@ -32,6 +32,8 @@ export default function Login() {
           navigate(`/dosen/dashboard/${user.nidn}`);
         } else if (user.role === 'gkm' || user.role === 'gpm' || user.role === 'dpm') {
           navigate('/manajemen/dashboard');
+        } else if (user.role === 'rektor') {
+          navigate('/rektor/dashboard');
         }
       } catch (err) {
         setError(err.message);
@@ -197,8 +199,8 @@ export default function Login() {
           </div>
 
           {/* Quick Login Accounts list for test evaluation */}
-          {showDemoAccounts && (
-            <div className="glass-panel" style={{ padding: '1.5rem', fontSize: '0.85rem' }}>
+          {showDemoAccounts ? (
+            <div className="glass-panel animate-fade-in" style={{ padding: '1.5rem', fontSize: '0.85rem' }}>
               <div style={{ display: 'flex', justifySelf: 'stretch', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem', borderBottom: '1px solid var(--border-color)', paddingBottom: '0.5rem' }}>
                 <span style={{ fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
                   <Info size={14} className="text-indigo" />
@@ -223,11 +225,19 @@ export default function Login() {
                 <button onClick={() => handleQuickLogin('dpm', '123')} className="btn btn-secondary btn-sm" style={{ justifyContent: 'flex-start', fontSize: '0.75rem', padding: '0.4rem 0.6rem', gridColumn: 'span 2' }}>
                   🏛️ DPM Universitas - dpm
                 </button>
+                <button onClick={() => handleQuickLogin('rektor', '123')} className="btn btn-secondary btn-sm" style={{ justifyContent: 'flex-start', fontSize: '0.75rem', padding: '0.4rem 0.6rem', gridColumn: 'span 2' }}>
+                  👑 Rektor / Warek - rektor
+                </button>
                 <button onClick={() => handleQuickLogin('admin', '123')} className="btn btn-secondary btn-sm" style={{ justifyContent: 'flex-start', fontSize: '0.75rem', padding: '0.4rem 0.6rem', gridColumn: 'span 2' }}>
                   ⚙️ Super Admin - admin
                 </button>
               </div>
             </div>
+          ) : (
+            <button onClick={() => setShowDemoAccounts(true)} className="btn btn-secondary btn-sm animate-fade-in" style={{ alignSelf: 'flex-start', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <Info size={14} className="text-indigo" />
+              Tampilkan Akun Demo
+            </button>
           )}
         </div>
 

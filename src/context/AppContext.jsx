@@ -66,7 +66,8 @@ const defaultUsers = [
   
   { id: 'U12', identifier: 'gpm1', password: '123', nama: 'GPM Fakultas Teknik', role: 'gpm', blocked: false, fakultasId: 'F01' },
   { id: 'U13', identifier: 'gpm2', password: '123', nama: 'GPM Fakultas Ekonomi', role: 'gpm', blocked: false, fakultasId: 'F02' },
-  { id: 'U14', identifier: 'dpm', password: '123', nama: 'Ketua Dewan Penjaminan Mutu', role: 'dpm', blocked: false }
+  { id: 'U14', identifier: 'dpm', password: '123', nama: 'Ketua Dewan Penjaminan Mutu', role: 'dpm', blocked: false },
+  { id: 'U15', identifier: 'rektor', password: '123', nama: 'Prof. Dr. Ir. H. Ahmad Fauzi (Rektor)', role: 'rektor', blocked: false }
 ];
 
 // Pre-populate evaluation answers so graphs look rich from the start
@@ -87,14 +88,14 @@ const defaultAnswers = [
 
 const defaultApprovals = {
   gkm: {
-    'P01': { approved: false, approvedBy: '', approvedAt: '' },
-    'P02': { approved: true, approvedBy: 'GKM Sistem Informasi', approvedAt: '2026-07-13T11:00:00Z' },
-    'P03': { approved: false, approvedBy: '', approvedAt: '' },
-    'P04': { approved: false, approvedBy: '', approvedAt: '' }
+    'P01': { approved: false, approvedBy: '', approvedAt: '', status: 'pending', revisionComment: '', revisionsCount: 0 },
+    'P02': { approved: true, approvedBy: 'GKM Sistem Informasi', approvedAt: '2026-07-13T11:00:00Z', status: 'approved', revisionComment: '', revisionsCount: 0 },
+    'P03': { approved: false, approvedBy: '', approvedAt: '', status: 'pending', revisionComment: '', revisionsCount: 0 },
+    'P04': { approved: false, approvedBy: '', approvedAt: '', status: 'pending', revisionComment: '', revisionsCount: 0 }
   },
   gpm: {
-    'F01': { approved: true, approvedBy: 'GPM Fakultas Teknik', approvedAt: '2026-07-14T09:00:00Z' },
-    'F02': { approved: false, approvedBy: '', approvedAt: '' }
+    'F01': { approved: true, approvedBy: 'GPM Fakultas Teknik', approvedAt: '2026-07-14T09:00:00Z', status: 'approved', revisionComment: '', revisionsCount: 0 },
+    'F02': { approved: false, approvedBy: '', approvedAt: '', status: 'pending', revisionComment: '', revisionsCount: 0 }
   },
   finalReleased: false
 };
@@ -154,7 +155,7 @@ export const AppProvider = ({ children }) => {
 
   // Force cache reset on new version to ensure new default questions and mock feedbacks are loaded
   useEffect(() => {
-    const currentVersion = '1.2';
+    const currentVersion = '1.3';
     const savedVersion = localStorage.getItem('spmi_version');
     if (savedVersion !== currentVersion) {
       localStorage.clear();
@@ -351,43 +352,165 @@ export const AppProvider = ({ children }) => {
 
   // Approvals
   const approveGKM = (prodiId, approverName) => {
-    setApprovals(prev => ({
-      ...prev,
-      gkm: {
-        ...prev.gkm,
-        [prodiId]: { approved: true, approvedBy: approverName, approvedAt: new Date().toISOString() }
-      }
-    }));
+    setApprovals(prev => {
+      const current = prev.gkm[prodiId] || {};
+      return {
+        ...prev,
+        gkm: {
+          ...prev.gkm,
+          [prodiId]: {
+            approved: true,
+            approvedBy: approverName,
+            approvedAt: new Date().toISOString(),
+            status: 'approved',
+            revisionComment: '',
+            revisionsCount: current.revisionsCount || 0
+          }
+        }
+      };
+    });
   };
 
   const rejectGKM = (prodiId) => {
-    setApprovals(prev => ({
-      ...prev,
-      gkm: {
-        ...prev.gkm,
-        [prodiId]: { approved: false, approvedBy: '', approvedAt: '' }
-      }
-    }));
+    setApprovals(prev => {
+      const current = prev.gkm[prodiId] || {};
+      return {
+        ...prev,
+        gkm: {
+          ...prev.gkm,
+          [prodiId]: {
+            approved: false,
+            approvedBy: '',
+            approvedAt: '',
+            status: 'pending',
+            revisionComment: '',
+            revisionsCount: current.revisionsCount || 0
+          }
+        }
+      };
+    });
+  };
+
+  const rejectGKMWithComment = (prodiId, comment) => {
+    setApprovals(prev => {
+      const current = prev.gkm[prodiId] || {};
+      const newRevisionsCount = (current.revisionsCount || 0) + 1;
+      return {
+        ...prev,
+        gkm: {
+          ...prev.gkm,
+          [prodiId]: {
+            approved: false,
+            approvedBy: '',
+            approvedAt: '',
+            status: 'revision',
+            revisionComment: comment,
+            revisionsCount: newRevisionsCount
+          }
+        }
+      };
+    });
+  };
+
+  const submitUlangGKM = (prodiId, senderName) => {
+    setApprovals(prev => {
+      const current = prev.gkm[prodiId] || {};
+      return {
+        ...prev,
+        gkm: {
+          ...prev.gkm,
+          [prodiId]: {
+            approved: true,
+            approvedBy: senderName || 'GKM',
+            approvedAt: new Date().toISOString(),
+            status: 'approved',
+            revisionComment: current.revisionComment || '',
+            revisionsCount: current.revisionsCount || 0
+          }
+        }
+      };
+    });
   };
 
   const approveGPM = (fakultasId, approverName) => {
-    setApprovals(prev => ({
-      ...prev,
-      gpm: {
-        ...prev.gpm,
-        [fakultasId]: { approved: true, approvedBy: approverName, approvedAt: new Date().toISOString() }
-      }
-    }));
+    setApprovals(prev => {
+      const current = prev.gpm[fakultasId] || {};
+      return {
+        ...prev,
+        gpm: {
+          ...prev.gpm,
+          [fakultasId]: {
+            approved: true,
+            approvedBy: approverName,
+            approvedAt: new Date().toISOString(),
+            status: 'approved',
+            revisionComment: '',
+            revisionsCount: current.revisionsCount || 0
+          }
+        }
+      };
+    });
   };
 
   const rejectGPM = (fakultasId) => {
-    setApprovals(prev => ({
-      ...prev,
-      gpm: {
-        ...prev.gpm,
-        [fakultasId]: { approved: false, approvedBy: '', approvedAt: '' }
-      }
-    }));
+    setApprovals(prev => {
+      const current = prev.gpm[fakultasId] || {};
+      return {
+        ...prev,
+        gpm: {
+          ...prev.gpm,
+          [fakultasId]: {
+            approved: false,
+            approvedBy: '',
+            approvedAt: '',
+            status: 'pending',
+            revisionComment: '',
+            revisionsCount: current.revisionsCount || 0
+          }
+        }
+      };
+    });
+  };
+
+  const rejectGPMWithComment = (fakultasId, comment) => {
+    setApprovals(prev => {
+      const current = prev.gpm[fakultasId] || {};
+      const newRevisionsCount = (current.revisionsCount || 0) + 1;
+      return {
+        ...prev,
+        gpm: {
+          ...prev.gpm,
+          [fakultasId]: {
+            approved: false,
+            approvedBy: '',
+            approvedAt: '',
+            status: 'revision',
+            revisionComment: comment,
+            revisionsCount: newRevisionsCount
+          }
+        }
+      };
+    });
+  };
+
+  const submitUlangGPM = (fakultasId, senderName) => {
+    setApprovals(prev => {
+      const current = prev.gpm[fakultasId] || {};
+      return {
+        ...prev,
+        gpm: {
+          ...prev.gpm,
+          [fakultasId]: {
+            approved: true,
+            approvedBy: senderName || 'GPM',
+            approvedAt: new Date().toISOString(),
+            status: 'approved',
+            revisionComment: current.revisionComment || '',
+            revisionsCount: current.revisionsCount || 0
+          }
+        }
+      };
+    });
   };
 
   const releaseFinal = () => {
@@ -542,6 +665,7 @@ export const AppProvider = ({ children }) => {
       addQuestion, updateQuestion, deleteQuestion, setScale,
       addUser, toggleBlockUser,
       approveGKM, rejectGKM, approveGPM, rejectGPM, releaseFinal,
+      rejectGKMWithComment, submitUlangGKM, rejectGPMWithComment, submitUlangGPM,
       siklusAktif, toggleSiklus,
       getDosenStats, getAggregateStats
     }}>
