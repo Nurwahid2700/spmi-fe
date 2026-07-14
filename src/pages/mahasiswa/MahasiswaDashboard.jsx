@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { useNavigate } from 'react-router-dom';
-import { BookOpen, CheckCircle, Clock, Award, ArrowRight, Play } from 'lucide-react';
+import { BookOpen, CheckCircle, Clock, Award, ArrowRight, Play, Lock } from 'lucide-react';
 
 export default function MahasiswaDashboard() {
-  const { currentUser, kelas, mataKuliah, dosen, isEvaluated } = useApp();
+  const { currentUser, kelas, mataKuliah, dosen, isEvaluated, siklusAktif } = useApp();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('daftar');
 
@@ -64,6 +64,18 @@ export default function MahasiswaDashboard() {
           </div>
         </div>
       </div>
+
+      {!siklusAktif && (
+        <div className="animate-fade-in" style={{ backgroundColor: 'rgba(239, 68, 68, 0.1)', border: '1px solid var(--accent-danger)', padding: '1rem', borderRadius: '12px', display: 'flex', gap: '0.75rem', alignItems: 'flex-start' }}>
+          <Lock size={20} style={{ color: 'var(--accent-danger)', flexShrink: 0, marginTop: '0.1rem' }} />
+          <div>
+            <strong style={{ display: 'block', color: 'var(--accent-danger)', fontSize: '0.9rem', marginBottom: '0.25rem' }}>SIKLUS EVALUASI DITUTUP</strong>
+            <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+              Sistem pengisian kuesioner sedang dikunci oleh Administrator/Manajemen. Anda tidak dapat melakukan evaluasi saat ini.
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Tab Switcher */}
       <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.5rem', borderBottom: '1px solid var(--border-color)', paddingBottom: '1rem' }}>
@@ -197,17 +209,26 @@ export default function MahasiswaDashboard() {
                       </button>
                     ) : (
                       <button
-                        onClick={() => navigate(`/mahasiswa/evaluasi/${k.id}`)}
+                        onClick={() => {
+                          if (!siklusAktif) {
+                            alert("Akses ditolak: Siklus evaluasi saat ini sedang ditutup oleh Administrator.");
+                            return;
+                          }
+                          navigate(`/mahasiswa/evaluasi/${k.id}`);
+                        }}
                         className="btn btn-primary"
+                        disabled={!siklusAktif}
                         style={{
                           width: '100%',
                           fontSize: '0.85rem',
                           padding: '0.6rem',
-                          boxShadow: '0 4px 12px rgba(99, 102, 241, 0.25)'
+                          boxShadow: siklusAktif ? '0 4px 12px rgba(99, 102, 241, 0.25)' : 'none',
+                          opacity: siklusAktif ? 1 : 0.5,
+                          cursor: siklusAktif ? 'pointer' : 'not-allowed'
                         }}
                       >
-                        Isi Kuesioner
-                        <ArrowRight size={14} />
+                        {siklusAktif ? 'Isi Kuesioner' : 'Terkunci'}
+                        {siklusAktif ? <ArrowRight size={14} /> : <Lock size={14} />}
                       </button>
                     )}
                   </div>

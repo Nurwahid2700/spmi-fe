@@ -141,6 +141,12 @@ export const AppProvider = ({ children }) => {
   const [answers, setAnswers] = useState(() => JSON.parse(localStorage.getItem('spmi_answers')) || defaultAnswers);
   const [approvals, setApprovals] = useState(() => JSON.parse(localStorage.getItem('spmi_approvals')) || defaultApprovals);
   
+  // Gatekeeper State
+  const [siklusAktif, setSiklusAktif] = useState(() => {
+    const saved = localStorage.getItem('spmi_siklus_aktif');
+    return saved !== null ? JSON.parse(saved) : true;
+  });
+  
   // Auth State
   const [currentUser, setCurrentUser] = useState(() => {
     return JSON.parse(localStorage.getItem('spmi_current_user')) || null;
@@ -189,6 +195,9 @@ export const AppProvider = ({ children }) => {
   useEffect(() => {
     localStorage.setItem('spmi_approvals', JSON.stringify(approvals));
   }, [approvals]);
+  useEffect(() => {
+    localStorage.setItem('spmi_siklus_aktif', JSON.stringify(siklusAktif));
+  }, [siklusAktif]);
   useEffect(() => {
     localStorage.setItem('spmi_current_user', JSON.stringify(currentUser));
   }, [currentUser]);
@@ -456,6 +465,10 @@ export const AppProvider = ({ children }) => {
     };
   };
 
+  const toggleSiklus = () => {
+    setSiklusAktif(prev => !prev);
+  };
+
   const getAggregateStats = () => {
     // Return performance statistics grouped by Prodi and Fakultas
     const prodiStats = prodi.map(p => {
@@ -529,6 +542,7 @@ export const AppProvider = ({ children }) => {
       addQuestion, updateQuestion, deleteQuestion, setScale,
       addUser, toggleBlockUser,
       approveGKM, rejectGKM, approveGPM, rejectGPM, releaseFinal,
+      siklusAktif, toggleSiklus,
       getDosenStats, getAggregateStats
     }}>
       {children}

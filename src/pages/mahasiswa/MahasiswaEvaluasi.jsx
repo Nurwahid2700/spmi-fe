@@ -6,13 +6,20 @@ import { AlertCircle, HelpCircle, Loader2, ArrowLeft, Send, Check } from 'lucide
 export default function MahasiswaEvaluasi() {
   const { kelasId } = useParams();
   const navigate = useNavigate();
-  const { currentUser, kelas, mataKuliah, dosen, questions, scale, isEvaluated, submitEvaluation } = useApp();
+  const { currentUser, kelas, mataKuliah, dosen, questions, scale, isEvaluated, submitEvaluation, siklusAktif } = useApp();
 
   const [answersState, setAnswersState] = useState({});
   const [feedbackText, setFeedbackText] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
+
+  useEffect(() => {
+    if (!siklusAktif) {
+      alert("Akses ditolak: Siklus evaluasi sedang ditutup. Anda dialihkan kembali ke Dashboard.");
+      navigate('/mahasiswa/dashboard', { replace: true });
+    }
+  }, [siklusAktif, navigate]);
 
   const currentKelas = kelas.find(k => k.id === kelasId);
   const mk = currentKelas ? mataKuliah.find(m => m.id === currentKelas.mataKuliahId) : null;

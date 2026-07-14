@@ -37,6 +37,15 @@ export default function AdminFormBuilder() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (!text || !text.trim()) {
+      alert("Peringatan: Deskripsi pertanyaan tidak boleh dikosongkan!");
+      return;
+    }
+    if (!category) {
+      alert("Peringatan: Kategori pertanyaan wajib dipilih!");
+      return;
+    }
+
     if (editingQuestion) {
       updateQuestion(editingQuestion.id, { text, category });
     } else {

@@ -9,6 +9,7 @@ import MahasiswaEvaluasi from './pages/mahasiswa/MahasiswaEvaluasi';
 import AdminMasterData from './pages/admin/AdminMasterData';
 import AdminFormBuilder from './pages/admin/AdminFormBuilder';
 import AdminUsers from './pages/admin/AdminUsers';
+import AdminSiklus from './pages/admin/AdminSiklus';
 import DosenDashboard from './pages/dosen/DosenDashboard';
 import ManajemenDashboard from './pages/manajemen/ManajemenDashboard';
 import ManajemenApproval from './pages/manajemen/ManajemenApproval';
@@ -123,6 +124,7 @@ export default function App() {
             <Route path="/admin/master-data" element={<ProtectedRoute allowedRoles={['admin']}><AdminMasterData /></ProtectedRoute>} />
             <Route path="/admin/form-builder" element={<ProtectedRoute allowedRoles={['admin']}><AdminFormBuilder /></ProtectedRoute>} />
             <Route path="/admin/users" element={<ProtectedRoute allowedRoles={['admin']}><AdminUsers /></ProtectedRoute>} />
+            <Route path="/admin/siklus" element={<ProtectedRoute allowedRoles={['admin']}><AdminSiklus /></ProtectedRoute>} />
 
             {/* Dosen routes with privacy NIDN parameter */}
             <Route path="/dosen/dashboard" element={<ProtectedRoute allowedRoles={['dosen']}><DosenRedirect /></ProtectedRoute>} />

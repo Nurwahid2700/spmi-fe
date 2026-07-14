@@ -9,7 +9,8 @@ import {
   CheckSquare, 
   FileText, 
   LayoutDashboard, 
-  BookOpen
+  BookOpen,
+  CalendarClock
 } from 'lucide-react';
 
 export default function Sidebar() {
@@ -25,7 +26,8 @@ export default function Sidebar() {
         return [
           { to: '/admin/master-data', label: 'Master Data', icon: <Database size={20} /> },
           { to: '/admin/form-builder', label: 'Form Builder', icon: <FileSpreadsheet size={20} /> },
-          { to: '/admin/users', label: 'Kelola Pengguna', icon: <Users size={20} /> }
+          { to: '/admin/users', label: 'Kelola Pengguna', icon: <Users size={20} /> },
+          { to: '/admin/siklus', label: 'Siklus Akademik', icon: <CalendarClock size={20} /> }
         ];
       case 'gkm':
       case 'gpm':
